@@ -1,6 +1,4 @@
-import {
-  UnitTestTree,
-} from '@angular-devkit/schematics/testing';
+import { UnitTestTree } from '@angular-devkit/schematics/testing';
 import { createWorkspace } from '@ngrx/schematics-core/testing';
 import type { SourceSchematicTestRunner } from '@ngrx/schematics-core/testing/schematic-test-runner';
 import { createSourceSchematicTestRunner } from '@ngrx/schematics-core/testing/schematic-test-runner';

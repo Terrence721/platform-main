@@ -43,7 +43,8 @@ RUN corepack enable \
   && printf '%s\n' 'nodeLinker: node-modules' 'enableGlobalCache: false' \
     'enableImmutableInstalls: false' 'enableTelemetry: false' > .yarnrc.yml \
   && yarn install \
-  && rm -rf .yarn .yarnrc.yml yarn.lock /root/.cache /root/.npm /root/.yarn
+  && rm -rf .yarn .yarnrc.yml yarn.lock /root/.cache /root/.npm /root/.yarn \
+    /usr/local/bin/npm /usr/local/bin/npx /usr/local/lib/node_modules/npm
 USER node
 EXPOSE 3000
 HEALTHCHECK --interval=10s --timeout=3s --start-period=30s --retries=3 \

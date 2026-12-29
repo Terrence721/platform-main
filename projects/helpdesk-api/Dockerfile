@@ -36,14 +36,14 @@ RUN yarn nx build helpdesk-api --skip-nx-cache
 FROM public.ecr.aws/docker/library/node:24-alpine
 ENV NODE_ENV=production COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 WORKDIR /app
+RUN apk upgrade --no-cache
 COPY --from=build /repo/dist/projects/helpdesk-api ./
 COPY --from=build /repo/yarn.lock ./
 RUN corepack enable \
   && printf '%s\n' 'nodeLinker: node-modules' 'enableGlobalCache: false' \
     'enableImmutableInstalls: false' 'enableTelemetry: false' > .yarnrc.yml \
   && yarn install \
-  && rm -rf .yarn .yarnrc.yml yarn.lock /root/.cache /root/.yarn
-RUN npm install -g npm@latest --silent
+  && rm -rf .yarn .yarnrc.yml yarn.lock /root/.cache /root/.npm /root/.yarn
 USER node
 EXPOSE 3000
 HEALTHCHECK --interval=10s --timeout=3s --start-period=30s --retries=3 \

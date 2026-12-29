@@ -1,10 +1,9 @@
-import {
-  SchematicTestRunner,
-  UnitTestTree,
-} from '@angular-devkit/schematics/testing';
+import { UnitTestTree } from '@angular-devkit/schematics/testing';
 import * as path from 'path';
 import { Schema as FeatureOptions } from './schema';
 import {
+  createSourceSchematicTestRunner,
+  type SourceSchematicTestRunner,
   getTestProjectPath,
   createWorkspace,
   defaultWorkspaceOptions,
@@ -12,10 +11,9 @@ import {
 } from '@ngrx/schematics-core/testing';
 
 describe('Feature Schematic', () => {
-  const schematicRunner = new SchematicTestRunner(
-    '@ngrx/schematics',
-    path.join(process.cwd(), 'dist/modules/schematics/collection.json')
-  );
+  let schematicRunner: SourceSchematicTestRunner;
+  let baseTree: UnitTestTree;
+
   const defaultOptions: FeatureOptions = {
     name: 'foo',
     project: 'bar',
@@ -28,8 +26,16 @@ describe('Feature Schematic', () => {
 
   let appTree: UnitTestTree;
 
-  beforeEach(async () => {
-    appTree = await createWorkspace(schematicRunner, appTree);
+  beforeAll(async () => {
+    schematicRunner = await createSourceSchematicTestRunner(
+      '@ngrx/schematics',
+      path.join(process.cwd(), 'modules/schematics/collection.json')
+    );
+    baseTree = await createWorkspace(schematicRunner, appTree);
+  });
+
+  beforeEach(() => {
+    appTree = new UnitTestTree(baseTree.branch());
   });
 
   it('should create all files of a feature', async () => {

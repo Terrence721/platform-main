@@ -1,11 +1,10 @@
-import {
-  SchematicTestRunner,
-  UnitTestTree,
-} from '@angular-devkit/schematics/testing';
+import { UnitTestTree } from '@angular-devkit/schematics/testing';
 import * as fs from 'fs';
 import * as path from 'path';
 import { Schema as ComponentStoreOptions } from '../component-store/schema';
 import {
+  createSourceSchematicTestRunner,
+  type SourceSchematicTestRunner,
   createWorkspace,
   defaultAppOptions,
   defaultWorkspaceOptions,
@@ -13,10 +12,8 @@ import {
 } from '@ngrx/schematics-core/testing';
 
 describe('component-store', () => {
-  const schematicRunner = new SchematicTestRunner(
-    '@ngrx/schematics',
-    path.join(process.cwd(), 'dist/modules/schematics/collection.json')
-  );
+  let schematicRunner: SourceSchematicTestRunner;
+  let baseTree: UnitTestTree;
 
   const defaultOptions: ComponentStoreOptions = {
     name: 'foo',
@@ -29,8 +26,16 @@ describe('component-store', () => {
 
   let appTree: UnitTestTree;
 
-  beforeEach(async () => {
-    appTree = await createWorkspace(schematicRunner, appTree);
+  beforeAll(async () => {
+    schematicRunner = await createSourceSchematicTestRunner(
+      '@ngrx/schematics',
+      path.join(process.cwd(), 'modules/schematics/collection.json')
+    );
+    baseTree = await createWorkspace(schematicRunner, appTree);
+  });
+
+  beforeEach(() => {
+    appTree = new UnitTestTree(baseTree.branch());
   });
 
   it('should create an component store to specified project if provided', async () => {

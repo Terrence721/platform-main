@@ -1,19 +1,15 @@
-import {
-  SchematicTestRunner,
-  UnitTestTree,
-} from '@angular-devkit/schematics/testing';
+import { UnitTestTree } from '@angular-devkit/schematics/testing';
 import * as path from 'path';
 import { Schema as RouterStoreOptions } from './schema';
 import {
   getTestProjectPath,
   createWorkspace,
+  createSourceSchematicTestRunner,
+  type SourceSchematicTestRunner,
 } from '@ngrx/schematics-core/testing';
 
 describe('Router Store ng-add Schematic', () => {
-  const schematicRunner = new SchematicTestRunner(
-    '@ngrx/router-store',
-    path.join(process.cwd(), 'dist/modules/schematics/collection.json')
-  );
+  let schematicRunner: SourceSchematicTestRunner;
   const defaultOptions: RouterStoreOptions = {
     skipPackageJson: false,
     module: 'app-module',
@@ -22,6 +18,13 @@ describe('Router Store ng-add Schematic', () => {
   const projectPath = getTestProjectPath();
 
   let appTree: UnitTestTree;
+
+  beforeAll(async () => {
+    schematicRunner = await createSourceSchematicTestRunner(
+      '@ngrx/router-store',
+      path.join(process.cwd(), 'modules/schematics/collection.json')
+    );
+  });
 
   beforeEach(async () => {
     appTree = await createWorkspace(schematicRunner, appTree);

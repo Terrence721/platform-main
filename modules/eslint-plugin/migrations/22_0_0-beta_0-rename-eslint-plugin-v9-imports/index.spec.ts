@@ -1,20 +1,25 @@
 import { logging, tags } from '@angular-devkit/core';
 import { HostTree } from '@angular-devkit/schematics';
+import { UnitTestTree } from '@angular-devkit/schematics/testing';
 import {
-  SchematicTestRunner,
-  UnitTestTree,
-} from '@angular-devkit/schematics/testing';
+  createSourceSchematicTestRunner,
+  type SourceSchematicTestRunner,
+} from '@ngrx/schematics-core/testing/schematic-test-runner';
 import * as path from 'path';
 
 describe('22_0_0-beta_0-rename-eslint-plugin-v9-imports', () => {
   const collectionPath = path.join(
     process.cwd(),
-    'dist/modules/eslint-plugin/migrations/migration.json'
+    'modules/eslint-plugin/migrations/migration.json'
   );
-  const schematicRunner = new SchematicTestRunner(
-    '@ngrx/eslint-plugin',
-    collectionPath
-  );
+  let schematicRunner: SourceSchematicTestRunner;
+
+  beforeAll(async () => {
+    schematicRunner = await createSourceSchematicTestRunner(
+      '@ngrx/eslint-plugin',
+      collectionPath
+    );
+  });
 
   let tree: UnitTestTree;
 

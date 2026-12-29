@@ -1,18 +1,16 @@
 import { Tree } from '@angular-devkit/schematics';
-import {
-  SchematicTestRunner,
-  UnitTestTree,
-} from '@angular-devkit/schematics/testing';
+import { UnitTestTree } from '@angular-devkit/schematics/testing';
 import * as path from 'path';
 import { logging } from '@angular-devkit/core';
 import { createPackageJson } from '@ngrx/schematics-core/testing/create-package';
 import { waitForAsync } from '@angular/core/testing';
+import { createSourceSchematicTestRunner } from '@ngrx/schematics-core/testing/schematic-test-runner';
 
 describe('DevTools Migration 17_0_0-beta', () => {
   let appTree: UnitTestTree;
   const collectionPath = path.join(
     process.cwd(),
-    'dist/modules/store-devtools/migrations/migration.json'
+    'modules/store-devtools/migrations/migration.json'
   );
   const pkgName = 'store-devtools';
   const migrationname = `ngrx-${pkgName}-migration-17-0-0-beta`;
@@ -61,7 +59,10 @@ describe('DevTools Migration 17_0_0-beta', () => {
     `;
 
       appTree.create('./app.module.ts', input);
-      const runner = new SchematicTestRunner('schematics', collectionPath);
+      const runner = await createSourceSchematicTestRunner(
+        'schematics',
+        collectionPath
+      );
 
       const newTree = await runner.runSchematic(migrationname, {}, appTree);
       const file = newTree.readContent('app.module.ts');
@@ -99,7 +100,10 @@ describe('DevTools Migration 17_0_0-beta', () => {
     `;
 
       appTree.create('./app.module.ts', input);
-      const runner = new SchematicTestRunner('schematics', collectionPath);
+      const runner = await createSourceSchematicTestRunner(
+        'schematics',
+        collectionPath
+      );
 
       const newTree = await runner.runSchematic(migrationname, {}, appTree);
       const file = newTree.readContent('app.module.ts');
@@ -134,7 +138,10 @@ describe('DevTools Migration 17_0_0-beta', () => {
     `;
 
       appTree.create('./app.module.ts', input);
-      const runner = new SchematicTestRunner('schematics', collectionPath);
+      const runner = await createSourceSchematicTestRunner(
+        'schematics',
+        collectionPath
+      );
 
       const newTree = await runner.runSchematic(migrationname, {}, appTree);
       const file = newTree.readContent('app.module.ts');
@@ -167,7 +174,10 @@ describe('DevTools Migration 17_0_0-beta', () => {
     `;
 
       appTree.create('./app.module.ts', input);
-      const runner = new SchematicTestRunner('schematics', collectionPath);
+      const runner = await createSourceSchematicTestRunner(
+        'schematics',
+        collectionPath
+      );
 
       const newTree = await runner.runSchematic(migrationname, {}, appTree);
       const file = newTree.readContent('app.module.ts');
@@ -204,7 +214,10 @@ describe('DevTools Migration 17_0_0-beta', () => {
     `;
 
       appTree.create('./app.module.ts', input);
-      const runner = new SchematicTestRunner('schematics', collectionPath);
+      const runner = await createSourceSchematicTestRunner(
+        'schematics',
+        collectionPath
+      );
 
       const newTree = await runner.runSchematic(migrationname, {}, appTree);
       const file = newTree.readContent('app.module.ts');
@@ -242,7 +255,10 @@ describe('DevTools Migration 17_0_0-beta', () => {
     `;
 
       appTree.create('./main.ts', input);
-      const runner = new SchematicTestRunner('schematics', collectionPath);
+      const runner = await createSourceSchematicTestRunner(
+        'schematics',
+        collectionPath
+      );
 
       const newTree = await runner.runSchematic(migrationname, {}, appTree);
       const file = newTree.readContent('main.ts');
@@ -278,7 +294,10 @@ describe('DevTools Migration 17_0_0-beta', () => {
     `;
 
       appTree.create('./main.ts', input);
-      const runner = new SchematicTestRunner('schematics', collectionPath);
+      const runner = await createSourceSchematicTestRunner(
+        'schematics',
+        collectionPath
+      );
 
       const newTree = await runner.runSchematic(migrationname, {}, appTree);
       const file = newTree.readContent('main.ts');
@@ -307,7 +326,10 @@ describe('DevTools Migration 17_0_0-beta', () => {
     `;
 
       appTree.create('./main.ts', input);
-      const runner = new SchematicTestRunner('schematics', collectionPath);
+      const runner = await createSourceSchematicTestRunner(
+        'schematics',
+        collectionPath
+      );
 
       const newTree = await runner.runSchematic(migrationname, {}, appTree);
       const file = newTree.readContent('main.ts');
@@ -336,7 +358,10 @@ describe('DevTools Migration 17_0_0-beta', () => {
     `;
 
       appTree.create('./main.ts', input);
-      const runner = new SchematicTestRunner('schematics', collectionPath);
+      const runner = await createSourceSchematicTestRunner(
+        'schematics',
+        collectionPath
+      );
 
       const newTree = await runner.runSchematic(migrationname, {}, appTree);
       const file = newTree.readContent('main.ts');
@@ -365,7 +390,10 @@ describe('DevTools Migration 17_0_0-beta', () => {
     `;
 
       appTree.create('./main.ts', input);
-      const runner = new SchematicTestRunner('schematics', collectionPath);
+      const runner = await createSourceSchematicTestRunner(
+        'schematics',
+        collectionPath
+      );
 
       const newTree = await runner.runSchematic(migrationname, {}, appTree);
       const file = newTree.readContent('main.ts');
@@ -379,7 +407,10 @@ describe('DevTools Migration 17_0_0-beta', () => {
 
     const runMigration = async (input: string) => {
       appTree.create('./main.ts', input);
-      const runner = new SchematicTestRunner('schematics', collectionPath);
+      const runner = await createSourceSchematicTestRunner(
+        'schematics',
+        collectionPath
+      );
       const logs: logging.LogEntry[] = [];
       runner.logger.subscribe((entry) => logs.push(entry));
       const newTree = await runner.runSchematic(migrationname, {}, appTree);

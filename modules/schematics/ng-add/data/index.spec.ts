@@ -1,19 +1,15 @@
-import {
-  SchematicTestRunner,
-  UnitTestTree,
-} from '@angular-devkit/schematics/testing';
+import { UnitTestTree } from '@angular-devkit/schematics/testing';
 import * as path from 'path';
 import { Schema as DataEntityOptions } from './schema';
 import {
   createWorkspace,
   getTestProjectPath,
+  createSourceSchematicTestRunner,
+  type SourceSchematicTestRunner,
 } from '@ngrx/schematics-core/testing';
 
 describe('Data ng-add Schematic', () => {
-  const schematicRunner = new SchematicTestRunner(
-    '@ngrx/data',
-    path.join(process.cwd(), 'dist/modules/schematics/collection.json')
-  );
+  let schematicRunner: SourceSchematicTestRunner;
   const defaultOptions: DataEntityOptions = {
     skipPackageJson: false,
     project: 'bar',
@@ -23,6 +19,13 @@ describe('Data ng-add Schematic', () => {
   const projectPath = getTestProjectPath();
 
   let appTree: UnitTestTree;
+
+  beforeAll(async () => {
+    schematicRunner = await createSourceSchematicTestRunner(
+      '@ngrx/data',
+      path.join(process.cwd(), 'modules/schematics/collection.json')
+    );
+  });
 
   beforeEach(async () => {
     appTree = await createWorkspace(schematicRunner, appTree);

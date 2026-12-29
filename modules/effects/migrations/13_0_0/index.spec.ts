@@ -1,26 +1,26 @@
 import { tags } from '@angular-devkit/core';
-import {
-  SchematicTestRunner,
-  UnitTestTree,
-} from '@angular-devkit/schematics/testing';
-import * as path from 'path';
+import { UnitTestTree } from '@angular-devkit/schematics/testing';
 import { createWorkspace } from '@ngrx/schematics-core/testing';
+import * as path from 'path';
+import { createSourceSchematicTestRunner } from '@ngrx/schematics-core/testing/schematic-test-runner';
+import type { SourceSchematicTestRunner } from '@ngrx/schematics-core/testing/schematic-test-runner';
 
 describe('Effects Migration 13_0_0', () => {
   describe('@Effect to createEffect', () => {
     const collectionPath = path.join(
       process.cwd(),
-      'dist/modules/effects/migrations/migration.json'
+      'modules/effects/migrations/migration.json'
     );
-    const schematicRunner = new SchematicTestRunner(
-      'schematics',
-      collectionPath
-    );
+    let schematicRunner: SourceSchematicTestRunner;
 
     let baseTree: UnitTestTree;
     let appTree: UnitTestTree;
 
     beforeAll(async () => {
+      schematicRunner = await createSourceSchematicTestRunner(
+        'schematics',
+        collectionPath
+      );
       baseTree = await createWorkspace(schematicRunner, appTree);
     });
 

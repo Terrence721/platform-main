@@ -1,17 +1,22 @@
 import { HostTree } from '@angular-devkit/schematics';
-import {
-  SchematicTestRunner,
-  UnitTestTree,
-} from '@angular-devkit/schematics/testing';
+import { UnitTestTree } from '@angular-devkit/schematics/testing';
 import * as path from 'path';
+import {
+  createSourceSchematicTestRunner,
+  type SourceSchematicTestRunner,
+} from '@ngrx/schematics-core/testing';
 
-const schematicRunner = new SchematicTestRunner(
-  '@ngrx/eslint-plugin',
-  path.join(process.cwd(), 'dist/modules/schematics/collection.json')
-);
+let schematicRunner: SourceSchematicTestRunner;
 
 describe('addNgRxESLintPlugin for ESLint >= 9 (flat config)', () => {
   let host: UnitTestTree;
+
+  beforeAll(async () => {
+    schematicRunner = await createSourceSchematicTestRunner(
+      '@ngrx/eslint-plugin',
+      path.join(process.cwd(), 'modules/schematics/collection.json')
+    );
+  });
 
   beforeEach(() => {
     host = new UnitTestTree(new HostTree());

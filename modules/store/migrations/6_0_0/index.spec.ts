@@ -1,9 +1,7 @@
 import { Tree } from '@angular-devkit/schematics';
-import {
-  SchematicTestRunner,
-  UnitTestTree,
-} from '@angular-devkit/schematics/testing';
+import { UnitTestTree } from '@angular-devkit/schematics/testing';
 import * as path from 'path';
+import { createSourceSchematicTestRunner } from '@ngrx/schematics-core/testing/schematic-test-runner';
 import {
   createPackageJson,
   packagePath,
@@ -15,7 +13,7 @@ import {
 
 const collectionPath = path.join(
   process.cwd(),
-  'dist/modules/store/migrations/migration.json'
+  'modules/store/migrations/migration.json'
 );
 
 describe('Store Migration 6_0_0', () => {
@@ -25,7 +23,10 @@ describe('Store Migration 6_0_0', () => {
   versionPrefixes.forEach((prefix) => {
     it(`should install version ${prefix}6.0.0`, async () => {
       appTree = new UnitTestTree(Tree.empty());
-      const runner = new SchematicTestRunner('schematics', collectionPath);
+      const runner = await createSourceSchematicTestRunner(
+        'schematics',
+        collectionPath
+      );
       const tree = createPackageJson(prefix, pkgName, appTree);
 
       const newTree = await runner.runSchematic(
@@ -43,7 +44,10 @@ describe('Store Migration 6_0_0', () => {
   const runMigration = async (content: string) => {
     appTree = new UnitTestTree(Tree.empty());
     appTree.create(packagePath, content);
-    const runner = new SchematicTestRunner('schematics', collectionPath);
+    const runner = await createSourceSchematicTestRunner(
+      'schematics',
+      collectionPath
+    );
     const newTree = await runner.runSchematic(
       `ngrx-${pkgName}-migration-01`,
       {},

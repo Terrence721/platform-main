@@ -1,8 +1,5 @@
 import { Tree } from '@angular-devkit/schematics';
-import {
-  SchematicTestRunner,
-  UnitTestTree,
-} from '@angular-devkit/schematics/testing';
+import { UnitTestTree } from '@angular-devkit/schematics/testing';
 import * as path from 'path';
 import {
   createPackageJson,
@@ -12,6 +9,7 @@ import {
   upgradeVersion,
   versionPrefixes,
 } from '@ngrx/schematics-core/testing/update';
+import { createSourceSchematicTestRunner } from '@ngrx/schematics-core/testing/schematic-test-runner';
 
 describe('Entity Migration 6_0_0', () => {
   let appTree;
@@ -22,9 +20,9 @@ describe('Entity Migration 6_0_0', () => {
       appTree = new UnitTestTree(Tree.empty());
       const collectionPath = path.join(
         process.cwd(),
-        'dist/modules/entity/migrations/migration.json'
+        'modules/entity/migrations/migration.json'
       );
-      const schematicRunner = new SchematicTestRunner(
+      const schematicRunner = await createSourceSchematicTestRunner(
         'schematics',
         collectionPath
       );
@@ -46,9 +44,9 @@ describe('Entity Migration 6_0_0', () => {
     const runMigration = async (content: string) => {
       const collectionPath = path.join(
         process.cwd(),
-        'dist/modules/entity/migrations/migration.json'
+        'modules/entity/migrations/migration.json'
       );
-      const schematicRunner = new SchematicTestRunner(
+      const schematicRunner = await createSourceSchematicTestRunner(
         'schematics',
         collectionPath
       );

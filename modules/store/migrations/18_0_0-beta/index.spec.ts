@@ -1,22 +1,25 @@
-import {
-  SchematicTestRunner,
-  UnitTestTree,
-} from '@angular-devkit/schematics/testing';
+import { UnitTestTree } from '@angular-devkit/schematics/testing';
 import { createWorkspace } from '@ngrx/schematics-core/testing';
+import type { SourceSchematicTestRunner } from '@ngrx/schematics-core/testing/schematic-test-runner';
+import { createSourceSchematicTestRunner } from '@ngrx/schematics-core/testing/schematic-test-runner';
 import * as path from 'path';
 import { tags } from '@angular-devkit/core';
 
 describe('Store Migration to 18.0.0-beta', () => {
   const collectionPath = path.join(
     process.cwd(),
-    'dist/modules/store/migrations/migration.json'
+    'modules/store/migrations/migration.json'
   );
-  const schematicRunner = new SchematicTestRunner('schematics', collectionPath);
+  let schematicRunner: SourceSchematicTestRunner;
 
   let baseTree: UnitTestTree;
   let appTree: UnitTestTree;
 
   beforeAll(async () => {
+    schematicRunner = await createSourceSchematicTestRunner(
+      'schematics',
+      collectionPath
+    );
     baseTree = await createWorkspace(schematicRunner, appTree);
   });
 

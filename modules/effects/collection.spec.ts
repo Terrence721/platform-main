@@ -1,18 +1,16 @@
-import {
-  SchematicTestRunner,
-  UnitTestTree,
-} from '@angular-devkit/schematics/testing';
+import { UnitTestTree } from '@angular-devkit/schematics/testing';
 import * as path from 'path';
 import { Schema as RootEffectOptions } from '../schematics/ng-add/effects/schema';
-import { createWorkspace } from '@ngrx/schematics-core/testing';
+import {
+  createWorkspace,
+  createSourceSchematicTestRunner,
+  type SourceSchematicTestRunner,
+} from '@ngrx/schematics-core/testing';
 
 // Proves the real `ng add @ngrx/effects` resolution path works - see
 // modules/store/collection.spec.ts for the full rationale, identical here.
 describe('Effects package collection.json (real `ng add @ngrx/effects` path)', () => {
-  const schematicRunner = new SchematicTestRunner(
-    '@ngrx/effects',
-    path.join(process.cwd(), 'dist/modules/effects/collection.json')
-  );
+  let schematicRunner: SourceSchematicTestRunner;
   const defaultOptions: RootEffectOptions = {
     name: 'foo',
     skipPackageJson: false,
@@ -27,6 +25,10 @@ describe('Effects package collection.json (real `ng add @ngrx/effects` path)', (
   let appTree: UnitTestTree;
 
   beforeAll(async () => {
+    schematicRunner = await createSourceSchematicTestRunner(
+      '@ngrx/effects',
+      path.join(process.cwd(), 'modules/effects/collection.json')
+    );
     baseTree = await createWorkspace(schematicRunner, appTree);
   });
 

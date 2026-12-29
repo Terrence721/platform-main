@@ -1,16 +1,14 @@
 import { Tree } from '@angular-devkit/schematics';
-import {
-  SchematicTestRunner,
-  UnitTestTree,
-} from '@angular-devkit/schematics/testing';
+import { UnitTestTree } from '@angular-devkit/schematics/testing';
 import * as path from 'path';
+import { createSourceSchematicTestRunner } from '@ngrx/schematics-core/testing/schematic-test-runner';
 import { createPackageJson } from '@ngrx/schematics-core/testing/create-package';
 
 describe('Store Migration 8_0_0 beta', () => {
   let appTree: UnitTestTree;
   const collectionPath = path.join(
     process.cwd(),
-    'dist/modules/store/migrations/migration.json'
+    'modules/store/migrations/migration.json'
   );
   const pkgName = 'store';
   beforeEach(() => {
@@ -47,7 +45,10 @@ describe('Store Migration 8_0_0 beta', () => {
       } from '@ngrx/store';`;
 
     appTree.create('./app.module.ts', contents);
-    const runner = new SchematicTestRunner('schematics', collectionPath);
+    const runner = await createSourceSchematicTestRunner(
+      'schematics',
+      collectionPath
+    );
 
     const newTree = await runner.runSchematic(
       `ngrx-${pkgName}-migration-02`,
@@ -80,7 +81,7 @@ describe('Store Migration 8_0_0 beta', () => {
         ]
         bootstrap: [AppComponent],
       })
-      export class AppModule {}`;
+      export class AppModule {};`;
     const expected = `
       import { USER_PROVIDED_META_REDUCERS } from '@ngrx/store';
       @NgModule({
@@ -101,10 +102,13 @@ describe('Store Migration 8_0_0 beta', () => {
         ]
         bootstrap: [AppComponent],
       })
-      export class AppModule {}`;
+      export class AppModule {};`;
 
     appTree.create('./app.module.ts', contents);
-    const runner = new SchematicTestRunner('schematics', collectionPath);
+    const runner = await createSourceSchematicTestRunner(
+      'schematics',
+      collectionPath
+    );
 
     const newTree = await runner.runSchematic(
       `ngrx-${pkgName}-migration-02`,
@@ -142,7 +146,10 @@ describe('Store Migration 8_0_0 beta', () => {
     `;
 
     appTree.create('./app.module.ts', contents);
-    const runner = new SchematicTestRunner('schematics', collectionPath);
+    const runner = await createSourceSchematicTestRunner(
+      'schematics',
+      collectionPath
+    );
 
     const logs: string[] = [];
     runner.logger.subscribe((log) => logs.push(log.message));
@@ -166,7 +173,10 @@ describe('Store Migration 8_0_0 beta', () => {
   describe('more import and reference forms', () => {
     const verify = async (input: string, output: string) => {
       appTree.create('./main.ts', input);
-      const runner = new SchematicTestRunner('schematics', collectionPath);
+      const runner = await createSourceSchematicTestRunner(
+        'schematics',
+        collectionPath
+      );
       const logs: string[] = [];
       runner.logger.subscribe((log) => logs.push(log.message));
       const newTree = await runner.runSchematic(

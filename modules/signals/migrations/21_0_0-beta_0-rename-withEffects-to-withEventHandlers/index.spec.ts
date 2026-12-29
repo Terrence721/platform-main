@@ -1,22 +1,31 @@
+import { UnitTestTree } from '@angular-devkit/schematics/testing';
 import {
-  SchematicTestRunner,
-  UnitTestTree,
-} from '@angular-devkit/schematics/testing';
-import { createWorkspace } from '@ngrx/schematics-core/testing';
+  createWorkspace,
+  createSourceSchematicTestRunner,
+  type SourceSchematicTestRunner,
+} from '@ngrx/schematics-core/testing';
 import { tags, logging } from '@angular-devkit/core';
 import * as path from 'path';
 
 describe('21_0_0-beta_0-rename-withEffects-to-withEventHandlers', () => {
   const collectionPath = path.join(
     process.cwd(),
-    'dist/modules/signals/migrations/migration.json'
+    'modules/signals/migrations/migration.json'
   );
-  const schematicRunner = new SchematicTestRunner('schematics', collectionPath);
-
+  let schematicRunner: SourceSchematicTestRunner;
+  let baseTree: UnitTestTree;
   let appTree: UnitTestTree;
 
-  beforeEach(async () => {
-    appTree = await createWorkspace(schematicRunner, appTree);
+  beforeAll(async () => {
+    schematicRunner = await createSourceSchematicTestRunner(
+      'schematics',
+      collectionPath
+    );
+    baseTree = await createWorkspace(schematicRunner, appTree);
+  });
+
+  beforeEach(() => {
+    appTree = new UnitTestTree(baseTree.branch());
   });
 
   const verify = async (input: string, output: string) => {

@@ -1,17 +1,15 @@
 import * as path from 'path';
 import { logging } from '@angular-devkit/core';
 import { Tree } from '@angular-devkit/schematics';
-import {
-  SchematicTestRunner,
-  UnitTestTree,
-} from '@angular-devkit/schematics/testing';
+import { UnitTestTree } from '@angular-devkit/schematics/testing';
 import { createPackageJson } from '@ngrx/schematics-core/testing/create-package';
+import { createSourceSchematicTestRunner } from '@ngrx/schematics-core/testing/schematic-test-runner';
 
 describe('Component Migration 16_0_0', () => {
   let appTree: UnitTestTree;
   const collectionPath = path.join(
     process.cwd(),
-    'dist/modules/component/migrations/migration.json'
+    'modules/component/migrations/migration.json'
   );
   const pkgName = 'component';
 
@@ -69,7 +67,10 @@ describe('Component Migration 16_0_0', () => {
         `;
 
         appTree.create('./app.module.ts', input);
-        const runner = new SchematicTestRunner('schematics', collectionPath);
+        const runner = await createSourceSchematicTestRunner(
+          'schematics',
+          collectionPath
+        );
 
         const newTree = await runner.runSchematic(
           `ngrx-${pkgName}-migration-16`,
@@ -106,7 +107,10 @@ describe('Component Migration 16_0_0', () => {
         `;
 
         appTree.create('./app.module.ts', input);
-        const runner = new SchematicTestRunner('schematics', collectionPath);
+        const runner = await createSourceSchematicTestRunner(
+          'schematics',
+          collectionPath
+        );
 
         const newTree = await runner.runSchematic(
           `ngrx-${pkgName}-migration-16`,
@@ -153,7 +157,10 @@ describe('Component Migration 16_0_0', () => {
         `;
 
         appTree.create('./app.module.ts', input);
-        const runner = new SchematicTestRunner('schematics', collectionPath);
+        const runner = await createSourceSchematicTestRunner(
+          'schematics',
+          collectionPath
+        );
 
         const newTree = await runner.runSchematic(
           `ngrx-${pkgName}-migration-16`,
@@ -170,7 +177,10 @@ describe('Component Migration 16_0_0', () => {
   describe('imports and usages', () => {
     const runMigration = async (input: string) => {
       appTree.create('./main.ts', input);
-      const runner = new SchematicTestRunner('schematics', collectionPath);
+      const runner = await createSourceSchematicTestRunner(
+        'schematics',
+        collectionPath
+      );
       const logs: logging.LogEntry[] = [];
       runner.logger.subscribe((entry) => logs.push(entry));
       const newTree = await runner.runSchematic(

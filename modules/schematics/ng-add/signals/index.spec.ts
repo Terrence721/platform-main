@@ -1,21 +1,26 @@
-import {
-  SchematicTestRunner,
-  UnitTestTree,
-} from '@angular-devkit/schematics/testing';
+import { UnitTestTree } from '@angular-devkit/schematics/testing';
 import * as path from 'path';
 import { Schema as SchemaOptions } from './schema';
-import { createWorkspace } from '@ngrx/schematics-core/testing';
+import {
+  createWorkspace,
+  createSourceSchematicTestRunner,
+  type SourceSchematicTestRunner,
+} from '@ngrx/schematics-core/testing';
 
 describe('Signals ng-add Schematic', () => {
-  const schematicRunner = new SchematicTestRunner(
-    '@ngrx/signals',
-    path.join(process.cwd(), 'dist/modules/schematics/collection.json')
-  );
+  let schematicRunner: SourceSchematicTestRunner;
   const defaultOptions: SchemaOptions = {
     skipPackageJson: false,
   };
 
   let appTree: UnitTestTree;
+
+  beforeAll(async () => {
+    schematicRunner = await createSourceSchematicTestRunner(
+      '@ngrx/signals',
+      path.join(process.cwd(), 'modules/schematics/collection.json')
+    );
+  });
 
   beforeEach(async () => {
     appTree = await createWorkspace(schematicRunner, appTree);

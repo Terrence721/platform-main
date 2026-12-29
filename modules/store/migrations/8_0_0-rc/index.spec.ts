@@ -1,10 +1,8 @@
 import * as path from 'node:path';
 import { normalize } from '@angular-devkit/core';
 import { EmptyTree } from '@angular-devkit/schematics';
-import {
-  SchematicTestRunner,
-  UnitTestTree,
-} from '@angular-devkit/schematics/testing';
+import { UnitTestTree } from '@angular-devkit/schematics/testing';
+import { createSourceSchematicTestRunner } from '@ngrx/schematics-core/testing/schematic-test-runner';
 
 describe('Migration to version 8.0.0 rc', () => {
   describe('removes the usage of the storeFreeze meta-reducer', () => {
@@ -57,7 +55,7 @@ describe('Migration to version 8.0.0 rc', () => {
         tree.create('/package.json', JSON.stringify({}));
         tree.create(reducerPath, input);
 
-        const schematicRunner = createSchematicsRunner();
+        const schematicRunner = await createSchematicsRunner();
         await schematicRunner.runSchematic('ngrx-store-migration-03', {}, tree);
         await schematicRunner.engine.executePostTasks().toPromise();
 
@@ -203,7 +201,7 @@ describe('Migration to version 8.0.0 rc', () => {
         }
         tree.create(appModulePath, input);
 
-        const schematicRunner = createSchematicsRunner();
+        const schematicRunner = await createSchematicsRunner();
         await schematicRunner.runSchematic('ngrx-store-migration-03', {}, tree);
         await schematicRunner.engine.executePostTasks().toPromise();
 
@@ -249,7 +247,7 @@ describe('Migration to version 8.0.0 rc', () => {
         const tree = new UnitTestTree(new EmptyTree());
         tree.create(packageJsonPath, input);
 
-        const schematicRunner = createSchematicsRunner();
+        const schematicRunner = await createSchematicsRunner();
         await schematicRunner.runSchematic('ngrx-store-migration-03', {}, tree);
         await schematicRunner.engine.executePostTasks().toPromise();
 
@@ -261,7 +259,7 @@ describe('Migration to version 8.0.0 rc', () => {
     const runMigration = async (content: string) => {
       const tree = new UnitTestTree(new EmptyTree());
       tree.create(packageJsonPath, content);
-      await createSchematicsRunner().runSchematic(
+      await (await createSchematicsRunner()).runSchematic(
         'ngrx-store-migration-03',
         {},
         tree
@@ -297,7 +295,7 @@ describe('Migration to version 8.0.0 rc', () => {
       for (const [file, content] of Object.entries(files)) {
         tree.create(file, content);
       }
-      const schematicRunner = createSchematicsRunner();
+      const schematicRunner = await createSchematicsRunner();
       const logs: string[] = [];
       schematicRunner.logger.subscribe((entry) => logs.push(entry.message));
       await schematicRunner.runSchematic('ngrx-store-migration-03', {}, tree);
@@ -348,7 +346,7 @@ describe('Migration to version 8.0.0 rc', () => {
         JSON.stringify({ dependencies: { 'ngrx-store-freeze': '^0.2.4' } })
       );
       tree.create('/main.ts', input);
-      const schematicRunner = createSchematicsRunner();
+      const schematicRunner = await createSchematicsRunner();
       const logs: string[] = [];
       schematicRunner.logger.subscribe((entry) => logs.push(entry.message));
 
@@ -365,11 +363,9 @@ describe('Migration to version 8.0.0 rc', () => {
   });
 });
 
-function createSchematicsRunner() {
-  const schematicRunner = new SchematicTestRunner(
+async function createSchematicsRunner() {
+  return createSourceSchematicTestRunner(
     'migrations',
-    path.join(process.cwd(), 'dist/modules/store/migrations/migration.json')
+    path.join(process.cwd(), 'modules/store/migrations/migration.json')
   );
-
-  return schematicRunner;
 }

@@ -1,28 +1,24 @@
-import {
-  SchematicTestRunner,
-  UnitTestTree,
-} from '@angular-devkit/schematics/testing';
+import { UnitTestTree } from '@angular-devkit/schematics/testing';
 import * as path from 'path';
 import { Schema as RootStoreOptions } from '../schematics/ng-add/store/schema';
 import {
   getTestProjectPath,
   createWorkspace,
+  createSourceSchematicTestRunner,
+  type SourceSchematicTestRunner,
 } from '@ngrx/schematics-core/testing';
 
 // Proves the real `ng add @ngrx/store` resolution path works, not just the
 // shared implementation it delegates to. Angular CLI resolves `ng add
 // <package>` via *that package's own* `package.json` -> its own `schematics`
 // collection -> a schematic literally named `ng-add`. Every existing ng-add
-// spec (e.g. modules/schematics/ng-add/store/index.spec.ts) points
-// SchematicTestRunner directly at the shared dist/modules/schematics/
-// collection.json and invokes 'store-ng-add' - that exercises the shared
-// factory but never proves modules/store's own collection.json + its
-// relative '../schematics/ng-add/store' factory reference actually resolves.
+// spec (e.g. modules/schematics/ng-add/store/index.spec.ts) points the runner
+// directly at the shared modules/schematics/collection.json and invokes
+// 'store-ng-add' - that exercises the shared factory but never proves
+// modules/store's own collection.json + its relative '../schematics/ng-add/store'
+// factory reference actually resolves.
 describe('Store package collection.json (real `ng add @ngrx/store` path)', () => {
-  const schematicRunner = new SchematicTestRunner(
-    '@ngrx/store',
-    path.join(process.cwd(), 'dist/modules/store/collection.json')
-  );
+  let schematicRunner: SourceSchematicTestRunner;
   const defaultOptions: RootStoreOptions = {
     skipPackageJson: false,
     skipESLintPlugin: false,
@@ -36,6 +32,10 @@ describe('Store package collection.json (real `ng add @ngrx/store` path)', () =>
   let appTree: UnitTestTree;
 
   beforeAll(async () => {
+    schematicRunner = await createSourceSchematicTestRunner(
+      '@ngrx/store',
+      path.join(process.cwd(), 'modules/store/collection.json')
+    );
     baseTree = await createWorkspace(schematicRunner, appTree);
   });
 

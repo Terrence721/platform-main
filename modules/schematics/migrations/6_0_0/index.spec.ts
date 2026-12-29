@@ -1,8 +1,5 @@
 import { Tree } from '@angular-devkit/schematics';
-import {
-  SchematicTestRunner,
-  UnitTestTree,
-} from '@angular-devkit/schematics/testing';
+import { UnitTestTree } from '@angular-devkit/schematics/testing';
 import * as path from 'path';
 import {
   createPackageJson,
@@ -12,10 +9,11 @@ import {
   upgradeVersion,
   versionPrefixes,
 } from '@ngrx/schematics-core/testing/update';
+import { createSourceSchematicTestRunner } from '@ngrx/schematics-core/testing/schematic-test-runner';
 
 const collectionPath = path.join(
   process.cwd(),
-  'dist/modules/schematics/migrations/migration.json'
+  'modules/schematics/migrations/migration.json'
 );
 
 describe('Schematics Migration 6_0_0', () => {
@@ -25,7 +23,10 @@ describe('Schematics Migration 6_0_0', () => {
   versionPrefixes.forEach((prefix) => {
     it(`should install version ${prefix}6.0.0`, async () => {
       appTree = new UnitTestTree(Tree.empty());
-      const runner = new SchematicTestRunner('schematics', collectionPath);
+      const runner = await createSourceSchematicTestRunner(
+        'schematics',
+        collectionPath
+      );
       const tree = createPackageJson(prefix, pkgName, appTree);
 
       const newTree = await runner.runSchematic(
@@ -47,7 +48,10 @@ describe('Schematics Migration 6_0_0', () => {
       packagePath,
       '{\n  "devDependencies": {\n    "@ngrx/schematics": "^5.2.0"\n  }\n}\n'
     );
-    const runner = new SchematicTestRunner('schematics', collectionPath);
+    const runner = await createSourceSchematicTestRunner(
+      'schematics',
+      collectionPath
+    );
 
     const newTree = await runner.runSchematic(
       `ngrx-${pkgName}-migration-01`,
@@ -65,7 +69,10 @@ describe('Schematics Migration 6_0_0', () => {
       '{\n    "devDependencies": {\n        "rxjs": "^6.0.0"\n    }\n}\n';
     appTree = new UnitTestTree(Tree.empty());
     appTree.create(packagePath, content);
-    const runner = new SchematicTestRunner('schematics', collectionPath);
+    const runner = await createSourceSchematicTestRunner(
+      'schematics',
+      collectionPath
+    );
 
     const newTree = await runner.runSchematic(
       `ngrx-${pkgName}-migration-01`,

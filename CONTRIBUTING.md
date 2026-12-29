@@ -35,12 +35,15 @@ yarn vitest <relative path> --watch
 yarn test:scripts
 ```
 
-### Schematic unit tests need a build first
+### Schematic unit tests run from source, no build needed
 
-Schematic specs read their `collection.json` and `migration.json` from
-`dist/modules/...`, which Nx generates at build time. Run the module's build
-before running its schematic tests, e.g. `yarn nx build component`, or build
-everything with `yarn build`.
+Schematic specs load their `collection.json` and `migration.json` from the
+`modules/...` source tree via `createSourceSchematicTestRunner` (see
+`modules/schematics-core/testing/schematic-test-runner.ts`), so they work on a
+fresh checkout with no build step. The one exception is
+`modules/schematics/src/index.spec.ts`, which verifies the published
+`dist/modules/schematics` package; it skips itself when that build output
+doesn't exist yet.
 
 ### Coverage is reported per project
 

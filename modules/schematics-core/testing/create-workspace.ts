@@ -1,7 +1,19 @@
-import {
-  SchematicTestRunner,
-  UnitTestTree,
-} from '@angular-devkit/schematics/testing';
+import type { Tree } from '@angular-devkit/schematics';
+import { UnitTestTree } from '@angular-devkit/schematics/testing';
+
+/**
+ * The runner surface `createWorkspace` needs: the external-schematic entry
+ * point. Both the built-in `SchematicTestRunner` and the source-mode
+ * `SourceSchematicTestRunner` satisfy it.
+ */
+export interface ExternalSchematicRunner {
+  runExternalSchematic<S extends object>(
+    collectionName: string,
+    schematicName: string,
+    opts?: S,
+    tree?: Tree
+  ): Promise<UnitTestTree>;
+}
 
 export const defaultWorkspaceOptions = {
   name: 'workspace',
@@ -32,7 +44,7 @@ export function getTestProjectPath(
 }
 
 export async function createWorkspace(
-  schematicRunner: SchematicTestRunner,
+  schematicRunner: ExternalSchematicRunner,
   appTree: UnitTestTree,
   workspaceOptions = defaultWorkspaceOptions,
   appOptions = defaultAppOptions,

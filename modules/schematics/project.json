@@ -70,7 +70,6 @@
     },
     "test": {
       "executor": "@analogjs/vitest-angular:test",
-      "dependsOn": ["build"],
       "outputs": ["{workspaceRoot}/coverage/modules/schematics"]
     }
   }

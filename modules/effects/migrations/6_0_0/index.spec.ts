@@ -1,9 +1,7 @@
 import { Tree } from '@angular-devkit/schematics';
-import {
-  SchematicTestRunner,
-  UnitTestTree,
-} from '@angular-devkit/schematics/testing';
+import { UnitTestTree } from '@angular-devkit/schematics/testing';
 import * as path from 'path';
+import { createSourceSchematicTestRunner } from '@ngrx/schematics-core/testing/schematic-test-runner';
 import {
   createPackageJson,
   packagePath,
@@ -22,9 +20,12 @@ describe('Effects Migration 6_0_0', () => {
       appTree = new UnitTestTree(Tree.empty());
       const collectionPath = path.join(
         process.cwd(),
-        'dist/modules/effects/migrations/migration.json'
+        'modules/effects/migrations/migration.json'
       );
-      const runner = new SchematicTestRunner('schematics', collectionPath);
+      const runner = await createSourceSchematicTestRunner(
+        'schematics',
+        collectionPath
+      );
       const tree = createPackageJson(prefix, pkgName, appTree);
 
       const newTree = await runner.runSchematic(
@@ -44,9 +45,12 @@ describe('Effects Migration 6_0_0', () => {
     appTree.create(packagePath, content);
     const collectionPath = path.join(
       process.cwd(),
-      'dist/modules/effects/migrations/migration.json'
+      'modules/effects/migrations/migration.json'
     );
-    const runner = new SchematicTestRunner('schematics', collectionPath);
+    const runner = await createSourceSchematicTestRunner(
+      'schematics',
+      collectionPath
+    );
     const newTree = await runner.runSchematic(
       `ngrx-${pkgName}-migration-01`,
       {},

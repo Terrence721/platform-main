@@ -1,19 +1,13 @@
-import {
-  SchematicTestRunner,
-  UnitTestTree,
-} from '@angular-devkit/schematics/testing';
+import { UnitTestTree } from '@angular-devkit/schematics/testing';
 import * as path from 'path';
 import {
   getTestProjectPath,
   createWorkspace,
+  createSourceSchematicTestRunner,
+  type SourceSchematicTestRunner,
 } from '@ngrx/schematics-core/testing';
 
 describe('CLI Schematic', () => {
-  const schematicRunner = new SchematicTestRunner(
-    '@ngrx/schematics',
-    path.join(process.cwd(), 'dist/modules/schematics/collection.json')
-  );
-
   const defaultOptions = {
     name: 'foo',
     project: 'bar',
@@ -21,9 +15,14 @@ describe('CLI Schematic', () => {
 
   const projectPath = getTestProjectPath();
 
+  let schematicRunner: SourceSchematicTestRunner;
   let appTree: UnitTestTree;
 
   beforeEach(async () => {
+    schematicRunner = await createSourceSchematicTestRunner(
+      '@ngrx/schematics',
+      path.join(process.cwd(), 'modules/schematics/collection.json')
+    );
     appTree = await createWorkspace(schematicRunner, appTree);
   });
 

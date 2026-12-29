@@ -1,20 +1,25 @@
 import * as path from 'path';
+import { UnitTestTree } from '@angular-devkit/schematics/testing';
 import {
-  SchematicTestRunner,
-  UnitTestTree,
-} from '@angular-devkit/schematics/testing';
-import { createWorkspace } from '@ngrx/schematics-core/testing';
+  createWorkspace,
+  createSourceSchematicTestRunner,
+  type SourceSchematicTestRunner,
+} from '@ngrx/schematics-core/testing';
 
 describe('migrate tapResponse', () => {
   const collectionPath = path.join(
     process.cwd(),
-    'dist/modules/operators/migrations/migration.json'
+    'modules/operators/migrations/migration.json'
   );
-  const schematicRunner = new SchematicTestRunner('schematics', collectionPath);
+  let schematicRunner: SourceSchematicTestRunner;
   let baseTree: UnitTestTree;
   let appTree: UnitTestTree;
 
   beforeAll(async () => {
+    schematicRunner = await createSourceSchematicTestRunner(
+      'schematics',
+      collectionPath
+    );
     baseTree = await createWorkspace(schematicRunner, appTree);
   });
 

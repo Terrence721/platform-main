@@ -1,19 +1,17 @@
-import {
-  SchematicTestRunner,
-  UnitTestTree,
-} from '@angular-devkit/schematics/testing';
+import { UnitTestTree } from '@angular-devkit/schematics/testing';
 import * as path from 'path';
 import { Schema as SelectorOptions } from './schema';
 import {
+  createSourceSchematicTestRunner,
+  type SourceSchematicTestRunner,
   getTestProjectPath,
   createWorkspace,
 } from '@ngrx/schematics-core/testing';
 
 describe('Selector Schematic', () => {
-  const schematicRunner = new SchematicTestRunner(
-    '@ngrx/schematics',
-    path.join(process.cwd(), 'dist/modules/schematics/collection.json')
-  );
+  let schematicRunner: SourceSchematicTestRunner;
+  let baseTree: UnitTestTree;
+
   const defaultOptions: SelectorOptions = {
     name: 'foo',
     project: 'bar',
@@ -23,8 +21,16 @@ describe('Selector Schematic', () => {
 
   let appTree: UnitTestTree;
 
-  beforeEach(async () => {
-    appTree = await createWorkspace(schematicRunner, appTree);
+  beforeAll(async () => {
+    schematicRunner = await createSourceSchematicTestRunner(
+      '@ngrx/schematics',
+      path.join(process.cwd(), 'modules/schematics/collection.json')
+    );
+    baseTree = await createWorkspace(schematicRunner, appTree);
+  });
+
+  beforeEach(() => {
+    appTree = new UnitTestTree(baseTree.branch());
   });
 
   describe('without the feature flag', () => {

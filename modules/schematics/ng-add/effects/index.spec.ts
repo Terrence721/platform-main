@@ -1,20 +1,16 @@
-import {
-  SchematicTestRunner,
-  UnitTestTree,
-} from '@angular-devkit/schematics/testing';
+import { UnitTestTree } from '@angular-devkit/schematics/testing';
 import * as path from 'path';
 import { Schema as RootEffectOptions } from './schema';
 import {
   getTestProjectPath,
   createWorkspace,
   createAppModuleWithEffects,
+  createSourceSchematicTestRunner,
+  type SourceSchematicTestRunner,
 } from '@ngrx/schematics-core/testing';
 
 describe('Effects ng-add Schematic', () => {
-  const schematicRunner = new SchematicTestRunner(
-    '@ngrx/effects',
-    path.join(process.cwd(), 'dist/modules/schematics/collection.json')
-  );
+  let schematicRunner: SourceSchematicTestRunner;
   const defaultOptions: RootEffectOptions = {
     name: 'foo',
     skipPackageJson: false,
@@ -31,6 +27,10 @@ describe('Effects ng-add Schematic', () => {
   let appTree: UnitTestTree;
 
   beforeAll(async () => {
+    schematicRunner = await createSourceSchematicTestRunner(
+      '@ngrx/effects',
+      path.join(process.cwd(), 'modules/schematics/collection.json')
+    );
     baseTree = await createWorkspace(schematicRunner, appTree);
   });
 

@@ -1,10 +1,9 @@
-import {
-  SchematicTestRunner,
-  UnitTestTree,
-} from '@angular-devkit/schematics/testing';
+import { UnitTestTree } from '@angular-devkit/schematics/testing';
 import * as path from 'path';
 import { Schema as ReducerOptions } from './schema';
 import {
+  createSourceSchematicTestRunner,
+  type SourceSchematicTestRunner,
   getTestProjectPath,
   createReducers,
   createWorkspace,
@@ -13,10 +12,9 @@ import {
 } from '@ngrx/schematics-core/testing';
 
 describe('Reducer Schematic', () => {
-  const schematicRunner = new SchematicTestRunner(
-    '@ngrx/schematics',
-    path.join(process.cwd(), 'dist/modules/schematics/collection.json')
-  );
+  let schematicRunner: SourceSchematicTestRunner;
+  let baseTree: UnitTestTree;
+
   const defaultOptions: ReducerOptions = {
     name: 'foo',
     project: 'bar',
@@ -26,8 +24,16 @@ describe('Reducer Schematic', () => {
 
   let appTree: UnitTestTree;
 
-  beforeEach(async () => {
-    appTree = createReducers(await createWorkspace(schematicRunner, appTree));
+  beforeAll(async () => {
+    schematicRunner = await createSourceSchematicTestRunner(
+      '@ngrx/schematics',
+      path.join(process.cwd(), 'modules/schematics/collection.json')
+    );
+    baseTree = await createWorkspace(schematicRunner, appTree);
+  });
+
+  beforeEach(() => {
+    appTree = createReducers(new UnitTestTree(baseTree.branch()));
   });
 
   it('should create one file', async () => {

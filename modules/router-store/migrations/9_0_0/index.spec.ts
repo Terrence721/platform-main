@@ -1,16 +1,14 @@
 import { Tree } from '@angular-devkit/schematics';
-import {
-  SchematicTestRunner,
-  UnitTestTree,
-} from '@angular-devkit/schematics/testing';
+import { UnitTestTree } from '@angular-devkit/schematics/testing';
 import * as path from 'path';
 import { createPackageJson } from '@ngrx/schematics-core/testing/create-package';
+import { createSourceSchematicTestRunner } from '@ngrx/schematics-core/testing/schematic-test-runner';
 
 describe('Router Store Migration 9_0_0', () => {
   let appTree: UnitTestTree;
   const collectionPath = path.join(
     process.cwd(),
-    'dist/modules/router-store/migrations/migration.json'
+    'modules/router-store/migrations/migration.json'
   );
   const pkgName = 'router-store';
 
@@ -157,7 +155,7 @@ describe('Router Store Migration 9_0_0', () => {
         const input =
           imp +
           `const config = { stateKey: 'router' };\n@NgModule({ imports: [StoreRouterConnectingModule.forRoot(config)] })\nexport class M {}\n`;
-        const runner = new SchematicTestRunner('schematics', collectionPath);
+        const runner = await createSourceSchematicTestRunner('schematics', collectionPath);
         const logs: string[] = [];
         runner.logger.subscribe((entry) => logs.push(entry.message));
         appTree.create('./app.module.ts', input);
@@ -177,7 +175,7 @@ describe('Router Store Migration 9_0_0', () => {
 
     async function test(input: string, expected: string) {
       appTree.create('./app.module.ts', input);
-      const runner = new SchematicTestRunner('schematics', collectionPath);
+      const runner = await createSourceSchematicTestRunner('schematics', collectionPath);
 
       const newTree = await runner.runSchematic(
         `ngrx-${pkgName}-migration-03`,

@@ -1,14 +1,12 @@
 import { Tree } from '@angular-devkit/schematics';
-import {
-  SchematicTestRunner,
-  UnitTestTree,
-} from '@angular-devkit/schematics/testing';
+import { UnitTestTree } from '@angular-devkit/schematics/testing';
 import * as path from 'path';
+import { createSourceSchematicTestRunner } from '@ngrx/schematics-core/testing/schematic-test-runner';
 
 describe('Store Migration 13_0_1', () => {
   const collectionPath = path.join(
     process.cwd(),
-    'dist/modules/store/migrations/migration.json'
+    'modules/store/migrations/migration.json'
   );
   const pkgName = 'store';
 
@@ -42,7 +40,10 @@ const selectorWithTwoSlicesWithGenericArgsWithWhitespace = createSelector<State,
 `;
     const appTree = new UnitTestTree(Tree.empty());
     appTree.create('./fixture.ts', contents);
-    const runner = new SchematicTestRunner('schematics', collectionPath);
+    const runner = await createSourceSchematicTestRunner(
+      'schematics',
+      collectionPath
+    );
 
     const newTree = await runner.runSchematic(
       `ngrx-${pkgName}-migration-13-rc`,
@@ -57,7 +58,10 @@ const selectorWithTwoSlicesWithGenericArgsWithWhitespace = createSelector<State,
   const verify = async (input: string, output: string) => {
     const appTree = new UnitTestTree(Tree.empty());
     appTree.create('./fixture.ts', input);
-    const runner = new SchematicTestRunner('schematics', collectionPath);
+    const runner = await createSourceSchematicTestRunner(
+      'schematics',
+      collectionPath
+    );
     const newTree = await runner.runSchematic(
       `ngrx-${pkgName}-migration-13-rc`,
       {},

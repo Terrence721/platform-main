@@ -1,7 +1,10 @@
 import { logging, tags } from '@angular-devkit/core';
 import { HostTree } from '@angular-devkit/schematics';
 import { UnitTestTree } from '@angular-devkit/schematics/testing';
-import { createSourceSchematicTestRunner, type SourceSchematicTestRunner } from '@ngrx/schematics-core/testing/schematic-test-runner';
+import {
+  createSourceSchematicTestRunner,
+  type SourceSchematicTestRunner,
+} from '@ngrx/schematics-core/testing/schematic-test-runner';
 import * as path from 'path';
 
 describe('22_0_0-beta_0-rename-eslint-plugin-v9-imports', () => {

@@ -44,7 +44,7 @@ import { lastValueFrom, of, type Observable } from 'rxjs';
  */
 export async function createSourceSchematicTestRunner(
   collectionName: string,
-  sourceManifestPath: string,
+  sourceManifestPath: string
 ): Promise<SourceSchematicTestRunner> {
   const manifestPath = path.resolve(sourceManifestPath);
   const collectionDir = path.dirname(manifestPath);
@@ -79,15 +79,13 @@ export async function createSourceSchematicTestRunner(
 async function preloadFactory(
   collectionDir: string,
   factoryRef: string,
-  cache: Map<string, RuleFactory<{}>>,
+  cache: Map<string, RuleFactory<{}>>
 ): Promise<void> {
   const file = resolveFactoryFile(factoryRef, collectionDir);
   if (!file || cache.has(file)) {
     return;
   }
-  const mod = (await import(
-    pathToFileURL(file).href
-  )) as { default?: unknown };
+  const mod = (await import(pathToFileURL(file).href)) as { default?: unknown };
   if (typeof mod.default !== 'function') {
     throw new Error(`Factory file ${file} does not default-export a factory.`);
   }
@@ -102,7 +100,7 @@ async function preloadFactory(
  */
 function resolveFactoryFile(
   factoryRef: string,
-  collectionDir: string,
+  collectionDir: string
 ): string | null {
   const candidates = [
     path.join(collectionDir, factoryRef),
@@ -126,10 +124,7 @@ function resolveFactoryFile(
 class SourceTestEngineHost extends NodeModulesTestEngineHost {
   private readonly _factories: Map<string, RuleFactory<{}>>;
 
-  constructor(
-    basePaths: string[],
-    factories: Map<string, RuleFactory<{}>>,
-  ) {
+  constructor(basePaths: string[], factories: Map<string, RuleFactory<{}>>) {
     super(basePaths);
     this._factories = factories;
   }
@@ -137,7 +132,7 @@ class SourceTestEngineHost extends NodeModulesTestEngineHost {
   protected override _resolveReferenceString(
     refString: string,
     parentPath: string,
-    collectionDescription?: FileSystemCollectionDesc,
+    collectionDescription?: FileSystemCollectionDesc
   ): { ref: RuleFactory<{}>; path: string } | null {
     const file = resolveFactoryFile(refString, parentPath);
     const factory = file ? this._factories.get(file) : undefined;
@@ -151,7 +146,11 @@ class SourceTestEngineHost extends NodeModulesTestEngineHost {
           : path.dirname(maybePath);
       return { ref: factory, path: resolvedPath };
     }
-    return super._resolveReferenceString(refString, parentPath, collectionDescription);
+    return super._resolveReferenceString(
+      refString,
+      parentPath,
+      collectionDescription
+    );
   }
 }
 
@@ -170,7 +169,7 @@ export class SourceSchematicTestRunner {
   constructor(
     collectionName: string,
     engineHost: NodeModulesTestEngineHost,
-    engine: SchematicEngine,
+    engine: SchematicEngine
   ) {
     this._engineHost = engineHost;
     this._engine = engine;
@@ -197,13 +196,13 @@ export class SourceSchematicTestRunner {
   async runSchematic<S extends object>(
     schematicName: string,
     opts?: S,
-    tree?: Tree,
+    tree?: Tree
   ): Promise<UnitTestTree> {
     const schematic = this._collection.createSchematic(schematicName, true);
     const host = of(tree || new HostTree());
     this._engineHost.clearTasks();
     const newTree = await lastValueFrom(
-      schematic.call(opts || ({} as S), host, { logger: this._logger }),
+      schematic.call(opts || ({} as S), host, { logger: this._logger })
     );
     return new UnitTestTree(newTree);
   }
@@ -212,14 +211,14 @@ export class SourceSchematicTestRunner {
     collectionName: string,
     schematicName: string,
     opts?: S,
-    tree?: Tree,
+    tree?: Tree
   ): Promise<UnitTestTree> {
     const externalCollection = this._engine.createCollection(collectionName);
     const schematic = externalCollection.createSchematic(schematicName, true);
     const host = of(tree || new HostTree());
     this._engineHost.clearTasks();
     const newTree = await lastValueFrom(
-      schematic.call(opts || ({} as S), host, { logger: this._logger }),
+      schematic.call(opts || ({} as S), host, { logger: this._logger })
     );
     return new UnitTestTree(newTree);
   }
@@ -227,7 +226,7 @@ export class SourceSchematicTestRunner {
   callRule(
     rule: Rule,
     tree: Tree,
-    parentContext?: Partial<SchematicContext>,
+    parentContext?: Partial<SchematicContext>
   ): Observable<Tree> {
     const context = this._engine.createContext({}, parentContext);
     return callRule(rule, of(tree), context);

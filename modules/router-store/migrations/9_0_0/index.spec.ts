@@ -155,7 +155,10 @@ describe('Router Store Migration 9_0_0', () => {
         const input =
           imp +
           `const config = { stateKey: 'router' };\n@NgModule({ imports: [StoreRouterConnectingModule.forRoot(config)] })\nexport class M {}\n`;
-        const runner = await createSourceSchematicTestRunner('schematics', collectionPath);
+        const runner = await createSourceSchematicTestRunner(
+          'schematics',
+          collectionPath
+        );
         const logs: string[] = [];
         runner.logger.subscribe((entry) => logs.push(entry.message));
         appTree.create('./app.module.ts', input);
@@ -175,7 +178,10 @@ describe('Router Store Migration 9_0_0', () => {
 
     async function test(input: string, expected: string) {
       appTree.create('./app.module.ts', input);
-      const runner = await createSourceSchematicTestRunner('schematics', collectionPath);
+      const runner = await createSourceSchematicTestRunner(
+        'schematics',
+        collectionPath
+      );
 
       const newTree = await runner.runSchematic(
         `ngrx-${pkgName}-migration-03`,

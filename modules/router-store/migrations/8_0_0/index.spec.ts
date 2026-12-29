@@ -131,9 +131,9 @@ describe('Router Store Migration 8_0_0', () => {
     const verify = async (input: string, output: string) => {
       appTree.create('./main.ts', input);
       const runner = await createSourceSchematicTestRunner(
-      'schematics',
-      collectionPath
-    );
+        'schematics',
+        collectionPath
+      );
       const newTree = await runner.runSchematic(
         `ngrx-${pkgName}-migration-02`,
         {},

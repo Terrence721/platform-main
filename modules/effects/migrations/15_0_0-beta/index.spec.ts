@@ -1,7 +1,5 @@
 import { tags } from '@angular-devkit/core';
-import {
-  UnitTestTree,
-} from '@angular-devkit/schematics/testing';
+import { UnitTestTree } from '@angular-devkit/schematics/testing';
 import * as path from 'path';
 import { createWorkspace } from '@ngrx/schematics-core/testing';
 import { createSourceSchematicTestRunner } from '@ngrx/schematics-core/testing/schematic-test-runner';

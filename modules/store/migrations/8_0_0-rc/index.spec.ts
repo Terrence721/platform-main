@@ -259,11 +259,9 @@ describe('Migration to version 8.0.0 rc', () => {
     const runMigration = async (content: string) => {
       const tree = new UnitTestTree(new EmptyTree());
       tree.create(packageJsonPath, content);
-      await (await createSchematicsRunner()).runSchematic(
-        'ngrx-store-migration-03',
-        {},
-        tree
-      );
+      await (
+        await createSchematicsRunner()
+      ).runSchematic('ngrx-store-migration-03', {}, tree);
       return tree.readContent(packageJsonPath);
     };
 

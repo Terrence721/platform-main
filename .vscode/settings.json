@@ -1,0 +1,9 @@
+{
+  "python.terminal.useEnvFile": true,
+  "vsicons.presets.angular": true,
+  "files.watcherExclude": {
+    "**/test-results/**": true,
+    "**/dist/**": true
+  },
+  "cSpell.words": ["analogjs", "helpdesk", "ngrx", "pglite", "smol"]
+}

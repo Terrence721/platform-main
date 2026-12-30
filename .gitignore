@@ -61,6 +61,7 @@ __build__/**
 !/typings/custom.d.ts
 .vscode/*
 !.vscode/extensions.json
+!.vscode/settings.json
 .vim/
 *.code-workspace
 
